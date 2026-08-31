@@ -1,0 +1,100 @@
+[
+ {
+  "entite": "TUN-01",
+  "type": "site",
+  "region": "Tunis",
+  "agg": "AGG_1",
+  "bng": "BNG_1"
+ },
+ {
+  "entite": "ARI-01",
+  "type": "site",
+  "region": "Ariana",
+  "agg": "AGG_2",
+  "bng": "BNG_2"
+ },
+ {
+  "entite": "SFA-01",
+  "type": "site",
+  "region": "Sfax",
+  "agg": "AGG_3",
+  "bng": "BNG_1"
+ },
+ {
+  "entite": "SOU-01",
+  "type": "site",
+  "region": "Sousse",
+  "agg": "AGG_4",
+  "bng": "BNG_2"
+ },
+ {
+  "entite": "NAB-01",
+  "type": "site",
+  "region": "Nabeul",
+  "agg": "AGG_1",
+  "bng": "BNG_1"
+ },
+ {
+  "entite": "BIZ-01",
+  "type": "site",
+  "region": "Bizerte",
+  "agg": "AGG_2",
+  "bng": "BNG_2"
+ },
+ {
+  "entite": "GAB-01",
+  "type": "site",
+  "region": "Gabes",
+  "agg": "AGG_3",
+  "bng": "BNG_1"
+ },
+ {
+  "entite": "KAI-01",
+  "type": "site",
+  "region": "Kairouan",
+  "agg": "AGG_4",
+  "bng": "BNG_2"
+ },
+ {
+  "entite": "POP_TUN",
+  "type": "pop",
+  "region": "Tunis",
+  "agg": "AGG_1",
+  "bng": "BNG_1"
+ },
+ {
+  "entite": "POP_SFA",
+  "type": "pop",
+  "region": "Sfax",
+  "agg": "AGG_2",
+  "bng": "BNG_2"
+ },
+ {
+  "entite": "POP_SOU",
+  "type": "pop",
+  "region": "Sousse",
+  "agg": "AGG_3",
+  "bng": "BNG_1"
+ },
+ {
+  "entite": "AGENCE_TUN",
+  "type": "agence",
+  "region": "Tunis",
+  "agg": "",
+  "bng": ""
+ },
+ {
+  "entite": "AGENCE_SFA",
+  "type": "agence",
+  "region": "Sfax",
+  "agg": "",
+  "bng": ""
+ },
+ {
+  "entite": "AGENCE_SOU",
+  "type": "agence",
+  "region": "Sousse",
+  "agg": "",
+  "bng": ""
+ }
+]
