@@ -13,6 +13,8 @@ import AlertsPanel from "./components/alerts/AlertsPanel.jsx";
 import TopologiePage from "./components/pages/TopologiePage.jsx";
 import ReseauPage from "./components/pages/ReseauPage.jsx";
 import ParametresPage from "./components/pages/ParametresPage.jsx";
+import AlarmesPage from "./components/pages/AlarmesPage.jsx";
+import PrevisionsPage from "./components/pages/PrevisionsPage.jsx";
 
 export default function App() {
   const [tech, setTech] = useState("tout");
@@ -29,8 +31,14 @@ export default function App() {
           {page === "topologie" && <TopologiePage />}
           {page === "reseau" && <ReseauPage />}
           {page === "parametres" && <ParametresPage />}
+          {page === "alarmes" && <AlarmesPage />}
+          {page === "previsions" && <PrevisionsPage />}
 
-          {page !== "topologie" && page !== "reseau" && page !== "parametres" && (
+          {page !== "topologie" &&
+            page !== "reseau" &&
+            page !== "parametres" &&
+            page !== "alarmes" &&
+            page !== "previsions" && (
             <>
               {/* Sélecteur de technologie (5G / 4G / 3G / 2G / Fibre / ADSL) */}
               <TechSelector value={tech} onChange={setTech} />
