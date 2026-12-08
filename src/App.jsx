@@ -22,10 +22,10 @@ export default function App() {
 
   return (
     <div className="bg-ink min-h-screen text-ttext font-sans">
-      <div className="flex flex-col md:flex-row">
+      <div className="flex">
         <Sidebar page={page} setPage={setPage} />
 
-        <main className="flex-1 min-w-0 p-3 sm:p-5">
+        <main className="flex-1 p-5 max-w-full">
           <Header />
 
           {page === "topologie" && <TopologiePage />}
@@ -47,14 +47,15 @@ export default function App() {
               <LiveKpiGrid tech={tech} />
 
               {/* Rangée 1 : trafic (large) + jauge disponibilité */}
-              <div className="grid gap-3 mb-3.5 grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div className="grid gap-3 mb-3.5"
+                   style={{ gridTemplateColumns: "minmax(0,2fr) minmax(0,1fr)" }}>
                 <TrafficChart />
                 <AvailabilityGauge value={dispoGlobale} />
               </div>
 
               {/* Rangée 2 : régions + technologies + alarmes */}
               <div className="grid gap-3 mb-3.5"
-                   style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(280px,100%), 1fr))" }}>
+                   style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
                 <RegionChart />
                 <TechnologyDonut />
                 <AlertsPanel />
