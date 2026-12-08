@@ -14,49 +14,65 @@ const NAV = [
   { key: "parametres", icon: Settings,        label: "Paramètres" },
 ];
 
-/* ─── shared nav item ──────────────────────────────────────────── */
-function NavItem({ n, active, onClick, compact = false }) {
+/* Élément de navigation.
+   variant "rail"  : tablette (icône seule, étiquette en infobulle)
+   variant "full"  : desktop + tiroir mobile (icône + texte)
+   Cible tactile >= 44 px. */
+function NavItem({ n, active, onClick, rail = false }) {
   const Icon = n.icon;
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="flex items-center gap-3 rounded-[10px] cursor-pointer transition-colors hover:bg-panel2"
+      title={n.label}
+      aria-label={n.label}
+      aria-current={active ? "page" : undefined}
+      className={
+        "flex items-center gap-3 rounded-[10px] min-h-[44px] w-full text-left " +
+        "transition-colors hover:bg-panel2 focus-visible:outline focus-visible:outline-2 " +
+        "focus-visible:outline-ttgreen " +
+        (rail ? "justify-center px-2 lg:justify-start lg:px-3" : "justify-start px-3")
+      }
       style={{
-        padding: compact ? "10px 8px" : "10px 12px",
-        justifyContent: compact ? "center" : "flex-start",
-        color:      active ? C.text  : C.mute,
+        color: active ? C.text : C.mute,
         background: active ? "#182A44" : "transparent",
-        borderLeft: compact
-          ? "none"
-          : active ? `2px solid ${C.green}` : "2px solid transparent",
-        borderBottom: compact
-          ? active ? `2px solid ${C.green}` : "2px solid transparent"
-          : "none",
+        borderLeft: `2px solid ${active ? C.green : "transparent"}`,
       }}
-      title={compact ? n.label : undefined}
     >
-      <Icon size={18} color={active ? C.green : C.mute} />
-      {!compact && (
-        <span className="text-[13.5px] whitespace-nowrap">{n.label}</span>
-      )}
-    </div>
+      <Icon size={20} color={active ? C.green : C.mute} className="shrink-0" />
+      <span className={"text-[13.5px] whitespace-nowrap " + (rail ? "hidden lg:inline" : "")}>
+        {n.label}
+      </span>
+    </button>
   );
 }
 
-/* ─── status badge ─────────────────────────────────────────────── */
-function StatusBadge({ compact = false }) {
-  if (compact) {
+/* Badge d'état : compact (barre mobile), rail (tablette) ou complet */
+function StatusBadge({ variant = "full" }) {
+  if (variant === "compact") {
     return (
       <div className="flex items-center gap-1 px-2 py-1 bg-panel2 border border-line rounded-lg">
         <Signal size={12} color={C.green} />
-        <span className="font-mono text-xs font-bold" style={{ color: C.text }}>
-          98.7%
-        </span>
+        <span className="font-mono text-xs font-bold text-ttext">98.7%</span>
       </div>
     );
   }
+  if (variant === "rail") {
+    return (
+      <>
+        {/* tablette : icône + valeur empilées */}
+        <div className="lg:hidden flex flex-col items-center gap-0.5 bg-panel2 border border-line
+                        rounded-xl py-2" title="Réseau opérationnel : 98.7 %">
+          <Signal size={15} color={C.green} />
+          <span className="font-mono text-[11px] font-bold text-ttext">98.7%</span>
+        </div>
+        {/* desktop : carte complète */}
+        <div className="hidden lg:block"><StatusBadge /></div>
+      </>
+    );
+  }
   return (
-    <div className="mt-auto bg-panel2 border border-line rounded-xl p-3">
+    <div className="bg-panel2 border border-line rounded-xl p-3">
       <div className="flex items-center gap-2">
         <Signal size={15} color={C.green} />
         <span className="text-xs text-mute">Réseau opérationnel</span>
@@ -68,133 +84,108 @@ function StatusBadge({ compact = false }) {
   );
 }
 
-/* ─── main component ───────────────────────────────────────────── */
 export default function Sidebar({ page, setPage }) {
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
-  // close drawer on route change
-  useEffect(() => { setDrawerOpen(false); }, [page]);
+  // ferme le tiroir au changement de page
+  useEffect(() => { setOpen(false); }, [page]);
 
-  // close drawer on Escape
+  // Échap + fermeture si on passe en largeur tablette/desktop (rotation, redimensionnement)
   useEffect(() => {
-    const handler = (e) => { if (e.key === "Escape") setDrawerOpen(false); };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onMq = (e) => { if (e.matches) setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
+    };
   }, []);
 
-  // prevent body scroll when drawer open
+  // bloque le défilement de la page quand le tiroir est ouvert
   useEffect(() => {
-    document.body.style.overflow = drawerOpen ? "hidden" : "";
+    document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
-  }, [drawerOpen]);
+  }, [open]);
 
   return (
     <>
-      {/* ── DESKTOP sidebar (≥ md) ─────────────────────────────── */}
+      {/* ── TABLETTE (md) = rail d'icônes · DESKTOP (lg+) = menu complet ── */}
       <aside
-        className="hidden md:flex w-[232px] min-h-screen bg-panel border-r border-line
-                   flex-col p-[18px] sticky top-0"
+        className="hidden md:flex shrink-0 flex-col gap-4 w-[72px] lg:w-[232px]
+                   h-[100dvh] sticky top-0 overflow-y-auto bg-panel border-r border-line
+                   p-3 lg:p-[18px]"
+        aria-label="Navigation principale"
       >
-        {/* logo */}
-        <div className="flex justify-center mb-[26px]">
-          <img
-            src="/tt.png"
-            alt="Tunisie Telecom"
-            style={{ width: 170, height: "auto", objectFit: "contain" }}
-          />
+        <div className="flex justify-center mb-2 lg:mb-4">
+          <img src="/tt.png" alt="Tunisie Telecom"
+               className="w-full max-w-[44px] lg:max-w-[170px] h-auto object-contain
+                          object-left lg:object-center" />
         </div>
 
-        {/* nav */}
         <nav className="flex flex-col gap-1">
           {NAV.map((n) => (
-            <NavItem
-              key={n.key}
-              n={n}
-              active={n.key === page}
-              onClick={() => setPage(n.key)}
-            />
+            <NavItem key={n.key} n={n} rail active={n.key === page}
+                     onClick={() => setPage(n.key)} />
           ))}
         </nav>
 
-        <StatusBadge />
+        <div className="mt-auto"><StatusBadge variant="rail" /></div>
       </aside>
 
-      {/* ── MOBILE top bar (< md) ──────────────────────────────── */}
+      {/* ── MOBILE (< md) : barre supérieure collante ─────────────── */}
       <header
-        className="md:hidden flex items-center justify-between px-4 h-14
-                   bg-panel border-b border-line sticky top-0 z-40"
+        className="md:hidden sticky top-0 z-40 flex items-center justify-between gap-2
+                   h-14 px-4 bg-panel border-b border-line"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
-        {/* logo */}
-        <img
-          src="/tt.png"
-          alt="Tunisie Telecom"
-          style={{ height: 32, width: "auto", objectFit: "contain" }}
-        />
-
-        <div className="flex items-center gap-3">
-          <StatusBadge compact />
-
-          {/* hamburger */}
+        <img src="/tt.png" alt="Tunisie Telecom" className="h-8 w-auto object-contain" />
+        <div className="flex items-center gap-2">
+          <StatusBadge variant="compact" />
           <button
-            onClick={() => setDrawerOpen(true)}
-            className="p-2 rounded-lg hover:bg-panel2 transition-colors"
+            type="button"
+            onClick={() => setOpen(true)}
+            className="grid place-items-center w-11 h-11 rounded-lg hover:bg-panel2"
             aria-label="Ouvrir le menu"
+            aria-expanded={open}
           >
-            <Menu size={20} color={C.text} />
+            <Menu size={22} color={C.text} />
           </button>
         </div>
       </header>
 
-      {/* ── MOBILE drawer overlay ──────────────────────────────── */}
-      {drawerOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 flex"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu de navigation"
-        >
-          {/* backdrop */}
+      {/* ── MOBILE : tiroir ───────────────────────────────────────── */}
+      {open && (
+        <div className="md:hidden fixed inset-0 z-50 flex" role="dialog"
+             aria-modal="true" aria-label="Menu de navigation">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+               onClick={() => setOpen(false)} />
           <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setDrawerOpen(false)}
-          />
-
-          {/* panel */}
-          <div
-            className="relative z-10 flex flex-col w-[260px] min-h-full
-                       bg-panel border-r border-line p-5"
+            className="relative flex flex-col gap-4 w-[280px] max-w-[85vw] h-[100dvh]
+                       overflow-y-auto bg-panel border-r border-line p-5"
+            style={{
+              paddingTop: "max(1.25rem, env(safe-area-inset-top))",
+              paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+            }}
           >
-            {/* close button */}
-            <div className="flex items-center justify-between mb-6">
-              <img
-                src="/tt.png"
-                alt="Tunisie Telecom"
-                style={{ height: 36, width: "auto", objectFit: "contain" }}
-              />
-              <button
-                onClick={() => setDrawerOpen(false)}
-                className="p-2 rounded-lg hover:bg-panel2 transition-colors"
-                aria-label="Fermer le menu"
-              >
-                <X size={20} color={C.mute} />
+            <div className="flex items-center justify-between">
+              <img src="/tt.png" alt="Tunisie Telecom" className="h-9 w-auto object-contain" />
+              <button type="button" onClick={() => setOpen(false)}
+                      className="grid place-items-center w-11 h-11 rounded-lg hover:bg-panel2"
+                      aria-label="Fermer le menu">
+                <X size={22} color={C.mute} />
               </button>
             </div>
 
-            {/* nav */}
             <nav className="flex flex-col gap-1">
               {NAV.map((n) => (
-                <NavItem
-                  key={n.key}
-                  n={n}
-                  active={n.key === page}
-                  onClick={() => setPage(n.key)}
-                />
+                <NavItem key={n.key} n={n} active={n.key === page}
+                         onClick={() => setPage(n.key)} />
               ))}
             </nav>
 
-            <div className="mt-auto pt-4">
-              <StatusBadge />
-            </div>
+            <div className="mt-auto"><StatusBadge /></div>
           </div>
         </div>
       )}
